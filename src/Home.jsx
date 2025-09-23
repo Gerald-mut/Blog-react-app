@@ -1,20 +1,29 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import BlogList from "./BlogList";
 
 const Home = () => {
 
-    const [name, setName] = useState("Mario");
-    const [age, setAge] = useState(21);
+    const [blogs, setBlogs] = useState(null)
 
-    const handleClick = ()=> {
-        setName("Luigi");
-        setAge(22);
-    }
+  const handleDelete = (id) => {
+    const newBlogs = blogs.filter(blog => blog.id !== id);
+    setBlogs(newBlogs);
+  }
+
+  useEffect( () => {
+    // returns a promise therefore we can use the .then method
+    fetch('http://localhost:8000/blogs')
+    .then(response => {
+      return response.json()
+    })
+    .then(data => {
+      setBlogs(data);
+    })
+  }, []);
 
     return (
         <div className="Home">
-            <h2>Homepage</h2>
-            <p>{ name } is { age } years old</p>
-            <button onClick={handleClick}>Click me</button>
+           {blogs && <BlogList blogs={blogs} title="All blogs title" handleDelete={handleDelete} />}
         </div>
      );
 }
